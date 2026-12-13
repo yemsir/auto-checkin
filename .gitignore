@@ -1,0 +1,22 @@
+# 凭据与敏感数据，绝不提交
+.env
+.env.*
+!.env.example
+*.cookie
+cookies.txt
+token.json
+*_token*.json
+profile/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
