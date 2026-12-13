@@ -1,0 +1,45 @@
+name: 豆包每日签到
+
+# 北京时间 00:05 主跑 + 00:35 兜底（UTC 16:05 / 16:35）
+on:
+  schedule:
+    - cron: '5 16 * * *'
+    - cron: '35 16 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '演练模式（只检查不签到）'
+        type: boolean
+        default: false
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 执行签到
+        env:
+          PLATFORM: 豆包
+          CHECKIN_URL: ${{ secrets.DOUBAO_CHECKIN_URL }}
+          CHECKIN_METHOD: ${{ secrets.DOUBAO_CHECKIN_METHOD || 'POST' }}
+          CHECKIN_BODY: ${{ secrets.DOUBAO_CHECKIN_BODY }}
+          CHECKIN_COOKIE: ${{ secrets.DOUBAO_COOKIE }}
+          CHECKIN_HEADERS: ${{ secrets.DOUBAO_CHECKIN_HEADERS }}
+          VERIFY_URL: ${{ secrets.DOUBAO_VERIFY_URL }}
+          SUCCESS_KEYWORDS: 成功,签到成功,领取成功,已领取,获得额度
+          ALREADY_KEYWORDS: 已签到,今日已签,重复签到,已经签到,已领取
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          SERVERCHAN_SCKEY: ${{ secrets.SERVERCHAN_SCKEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          CUSTOM_WEBHOOK: ${{ secrets.CUSTOM_WEBHOOK }}
+        run: python scripts/checkin.py
