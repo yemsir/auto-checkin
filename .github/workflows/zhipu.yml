@@ -1,0 +1,45 @@
+name: 智谱清言每日签到
+
+# 北京时间 09:00（UTC 01:00）
+on:
+  schedule:
+    - cron: '0 1 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '演练模式（只检查不签到）'
+        type: boolean
+        default: false
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 执行签到
+        env:
+          PLATFORM: 智谱清言
+          # 智谱清言是纯接口 + 本地算签名，需把完整签到请求填到 Secrets
+          CHECKIN_URL: ${{ secrets.ZHIPU_CHECKIN_URL }}
+          CHECKIN_METHOD: ${{ secrets.ZHIPU_CHECKIN_METHOD || 'POST' }}
+          CHECKIN_BODY: ${{ secrets.ZHIPU_CHECKIN_BODY }}
+          CHECKIN_COOKIE: ${{ secrets.ZHIPU_COOKIE }}
+          CHECKIN_HEADERS: ${{ secrets.ZHIPU_CHECKIN_HEADERS }}
+          VERIFY_URL: ${{ secrets.ZHIPU_VERIFY_URL }}
+          SUCCESS_KEYWORDS: 成功,积分,领取成功,签到成功
+          ALREADY_KEYWORDS: 已签到,今日已签,已经签到,重复
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          SERVERCHAN_SCKEY: ${{ secrets.SERVERCHAN_SCKEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          CUSTOM_WEBHOOK: ${{ secrets.CUSTOM_WEBHOOK }}
+        run: python scripts/checkin.py
