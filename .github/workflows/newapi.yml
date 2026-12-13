@@ -1,0 +1,38 @@
+name: 中转站多账号签到
+
+# 北京时间 09:30（UTC 01:30）
+on:
+  schedule:
+    - cron: '30 1 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: '演练模式（只检查不签到）'
+        type: boolean
+        default: false
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 执行批量签到
+        env:
+          # ACCOUNTS_JSON 为 JSON 数组，包含所有站点的账号与 cookie
+          ACCOUNTS_JSON: ${{ secrets.ACCOUNTS_JSON }}
+          CHECKIN_PROXY: ${{ secrets.CHECKIN_PROXY }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          SERVERCHAN_SCKEY: ${{ secrets.SERVERCHAN_SCKEY }}
+          PUSHPLUS_TOKEN: ${{ secrets.PUSHPLUS_TOKEN }}
+          WECOM_WEBHOOK: ${{ secrets.WECOM_WEBHOOK }}
+          DINGTALK_WEBHOOK: ${{ secrets.DINGTALK_WEBHOOK }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BARK_URL: ${{ secrets.BARK_URL }}
+          CUSTOM_WEBHOOK: ${{ secrets.CUSTOM_WEBHOOK }}
+        run: python scripts/newapi.py
