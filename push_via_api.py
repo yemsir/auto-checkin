@@ -14,6 +14,8 @@ import os
 import sys
 import json
 import base64
+import time
+import urllib.parse
 import urllib.request
 import urllib.error
 import pathlib
@@ -98,7 +100,11 @@ def main():
     for p in files:
         rel = p.relative_to(ROOT).as_posix()
         content = base64.b64encode(p.read_bytes()).decode("ascii")
-        api_path = f"/repos/{owner}/{REPO}/contents/{rel}"
+        # 路径中的中文/特殊字符需要逐段 URL 编码，否则 urllib 用 ascii 编码会报错
+        api_path = "/repos/{}/{}/contents/{}".format(
+            owner, REPO,
+            "/".join(urllib.parse.quote(seg, safe="") for seg in rel.split("/")),
+        )
 
         sha = None
         st, existing, _ = req("GET", api_path)
@@ -109,7 +115,15 @@ def main():
         if sha:
             payload["sha"] = sha
 
-        st, result, _ = req("PUT", api_path, payload)
+        # 网络间歇性 401/超时，重试最多 3 次
+        st, result = 0, {}
+        for attempt in range(1, 4):
+            st, result, _ = req("PUT", api_path, payload)
+            if st in (200, 201):
+                break
+            if attempt < 3:
+                time.sleep(2 * attempt)
+
         if st in (200, 201):
             ok += 1
             print(f"  OK   {rel}")
